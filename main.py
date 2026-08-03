@@ -1,7 +1,7 @@
 import os
 import json
 
-version = 0.2
+version = 0.3
 
 def title():
     os.system("cls")
@@ -18,6 +18,7 @@ def main_screen():
 3. Edit Exisiting Note
 4. Delete Existing Note
 5. Export Existing Notes
+6. DEBUG - Print user_notes list
 """)
 
 def load_file_screen():
@@ -33,48 +34,82 @@ Else, press Enter to create a new program.
 
         else:
             filename = load_file_screen_choice
-            print(filename)
             try:
                 with open((filename + ".json"), 'r') as file:
                     data = json.load(file)
                     return True, data
-                break
             except FileNotFoundError:
-                print("Error: Invalid File Name")
-            #except ValueError:
-                #print('Invalid configuration format')
+                print("\nError: Invalid file name.")
         input("\n=Press any key to continue=\n")   
 
 
 def display_notes():
-    print("1 selected")
-    for index, note_name in enumerate(user_notes):
-        print(f"{index} - {note_name}\n")
+    title()
+    if not len(user_notes):
+        print("\nNo existing notes\n")
+        return
+    for index, note in enumerate(user_notes, 1):
+        print(f"({index}) Title: {note["note_title"]}")
+        if note["note_body"]:
+            print(f" ╚═ {note["note_body"]}\n") 
 
 
 def create_note():
-    print("2 selected")
+    title()
+    note_title = input("\nEnter New Title: ")
+    for note in user_notes:
+        if note_title == note["note_title"]:
+            print("\nInvalid Note: Already existing note with the same title.")
+            return
+    if not note_title:
+        print("\nInvalid Note: Title can't be empty.")
+        return
+    elif len(note_title) > 20:
+        print("\nInvalid Note: Title can't be longer than 20 characters.")
+        return
+    note_body = input("\nNote Body: ")
+    if len(note_body) > 50:
+        print("\nInvalid Note: Body can't be longer than 20 characters.")
+        return
+    user_notes.append({"note_title" : note_title, "note_body" : note_body})
+    print("\nNote successfully created!")
 
 def edit_note():
+    
     print("3 selected")
 
 def delete_note():
     print("4 selected")
 
 def export_notes():
-    print("5 selected")
+    title()
+    export_notes_choice = input("Input a filename or press Enter to use the default filename: 'notes.json'.\n")
+    if export_notes_choice == "":
+        filename = "notes.json"
+    else:
+        filename = str(export_notes_choice + ".json")
+    try:
+        with open(filename, "x") as file:
+            json.dump(user_notes, file, indent=4)
+            print(f"Notes successfully exported as: {filename}")
+    except FileExistsError:
+        if input("Error: File Already Exists. Do you want to overwrite it? Y/N.\n").lower() == "y":
+            with open(filename, "w") as file:
+                json.dump(user_notes, file, indent=4)
+                print(f"Notes successfully exported as: {filename}\n")
+        else:
+            return
+    except TypeError:
+        print("Error: Invalid File Name")
 
 
-
-user_notes = {}
+user_notes = []
 
 file_loaded, file_data = load_file_screen()
 
 if file_loaded:
     user_notes = file_data
-    print("File successfully loaded:")
-    print(user_notes)
-    input("Press any key to continue")
+    input("File successfully loaded. Press any key to continue")
     
 
 while True:
@@ -82,7 +117,7 @@ while True:
     try:
         main_screen_choice = int(input(">>>"))
 
-        if main_screen_choice not in (1, 2, 3, 4, 5):
+        if main_screen_choice not in (1, 2, 3, 4, 5, 6):
             raise ValueError
 
         elif main_screen_choice == 1:
@@ -100,10 +135,13 @@ while True:
         elif main_screen_choice == 5:
             export_notes()
 
+        elif main_screen_choice == 6:
+            print(user_notes)
+
 
     except ValueError:
         print("Invalid Input: Must be an integer between 1-5")
 
 
-    input("\n=Press any key to continue=\n")    
+    input("=Press any key to continue=\n")    
         
