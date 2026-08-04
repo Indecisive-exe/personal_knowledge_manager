@@ -1,7 +1,7 @@
 import os
 import json
 
-version = 0.4
+version = 0.5
 
 def title():
     os.system("cls")
@@ -72,20 +72,63 @@ def create_note():
         print("\nInvalid Note: Body can't be longer than 100 characters.")
         return
     user_notes.append({"note_title" : note_title, "note_body" : note_body})
-    print("\nNote successfully created!")
+    print("\nNote successfully created!\n")
 
 def edit_note():
-    
-    print("3 selected")
+    title()
+    edit_note_choice = input("\nEnter the title/name of the note to edit.\nCapitalisation doesn't matter.\n\nNote name: ")
+    for note in user_notes:
+        if note["note_title"].lower() == edit_note_choice:
+            title()
+            print("\nNote successfully opened.\n")
+            print(f"Title: {note["note_title"]}")
+            if note["note_body"]:
+                print(f"Body: {note["note_body"]}\n") 
+            else:
+                print("Body: N/A\n")
+            while True:
+                print("To edit a section of the note, please type the number of the section from the list below:")
+                print("""\n1. Title\n2. Body""")
+                edit_note_choice_section = input("\n>>>")
+                if edit_note_choice_section in ("1", "2"):
+                    break
+                else:
+                    print("\nInvalid Input\n")
+
+            if edit_note_choice_section == "1":
+                print("Title selected")
+                new_title = input("\nPlease type the replacement title for this note: ")
+                try:
+                    temp_title = note["note_title"]
+                    note["note_title"] = new_title
+                    print(f"Note Title successfully changed: {temp_title} -> {new_title}")
+                except Exception as e:
+                    print(f"Error: Invalid Title {e}")
+                
+            elif edit_note_choice_section == "2":
+                print("Body selected")
+                new_body = input("\nPlease type the replacement body for this note: ")
+                try:
+                    temp_body = note["note_body"]
+                    note["note_body"] = new_body
+                    print(f"Note Body successfully changed: {temp_body} -> {new_body}")
+                except Exception as e:
+                    print(f"Error: Invalid Body {e}")
+
+            #new inputs need to be checked under the same criteria as the original ones
+            #setup a class function __str__ for printing a note
+            break   
+    else:
+        print("\nError: Note not found.\n") 
 
 def delete_note():
     title()
-    delete_note_input = input("\nEnter the title/name of the note to delete.\nCapitalisation doesn't matter.\n\nNote name: ").lower()
+    delete_note_choice = input("\nEnter the title/name of the note to delete.\nCapitalisation doesn't matter.\n\nNote name: ").lower()
     for note in user_notes:
-        if note["note_title"].lower() == delete_note_input:
+        if note["note_title"].lower() == delete_note_choice:
             user_notes.remove(note)
             print("\nNote successfully deleted.\n")
-            break    
+            break   
     else:
         print("\nError: Note not found.\n")   
 
@@ -102,11 +145,12 @@ def export_notes():
             json.dump(user_notes, file, indent=4)
             print(f"Notes successfully exported as: {filename}")
     except FileExistsError:
-        if input("Error: File Already Exists. Do you want to overwrite it? Y/N.\n").lower() == "y":
+        if input("Error: File Already Exists. Do you want to overwrite it? Press Enter to confirm, otherwise press any other key.\n") == "":
             with open(filename, "w") as file:
                 json.dump(user_notes, file, indent=4)
                 print(f"Notes successfully exported as: {filename}\n")
         else:
+            print("\nFile Export Cancelled.\n")
             return
 
 
@@ -147,8 +191,8 @@ while True:
 
 
     except ValueError:
-        print("Invalid Input: Must be an integer between 1-5")
+        print("\nInvalid Input: Must be an integer between 1-5")
 
 
-    input("=Press any key to continue=\n")    
+    input("\n=Press any key to continue=\n")    
         

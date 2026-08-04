@@ -14,5 +14,9 @@
     {
         "note_title": "top 3 people:",
         "note_body": "homer simpson, rick sanchez, that guy from futurama."
+    },
+    {
+        "note_title": "test",
+        "note_body": "hello world"
     }
 ]
