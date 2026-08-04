@@ -1,7 +1,7 @@
 import os
 import json
 
-version = 0.3
+version = 0.4
 
 def title():
     os.system("cls")
@@ -68,8 +68,8 @@ def create_note():
         print("\nInvalid Note: Title can't be longer than 20 characters.")
         return
     note_body = input("\nNote Body: ")
-    if len(note_body) > 50:
-        print("\nInvalid Note: Body can't be longer than 20 characters.")
+    if len(note_body) > 100:
+        print("\nInvalid Note: Body can't be longer than 100 characters.")
         return
     user_notes.append({"note_title" : note_title, "note_body" : note_body})
     print("\nNote successfully created!")
@@ -79,7 +79,16 @@ def edit_note():
     print("3 selected")
 
 def delete_note():
-    print("4 selected")
+    title()
+    delete_note_input = input("\nEnter the title/name of the note to delete.\nCapitalisation doesn't matter.\n\nNote name: ").lower()
+    for note in user_notes:
+        if note["note_title"].lower() == delete_note_input:
+            user_notes.remove(note)
+            print("\nNote successfully deleted.\n")
+            break    
+    else:
+        print("\nError: Note not found.\n")   
+
 
 def export_notes():
     title()
@@ -99,8 +108,6 @@ def export_notes():
                 print(f"Notes successfully exported as: {filename}\n")
         else:
             return
-    except TypeError:
-        print("Error: Invalid File Name")
 
 
 user_notes = []
@@ -109,7 +116,7 @@ file_loaded, file_data = load_file_screen()
 
 if file_loaded:
     user_notes = file_data
-    input("File successfully loaded. Press any key to continue")
+    input("\nFile successfully loaded. Press any key to continue.")
     
 
 while True:
