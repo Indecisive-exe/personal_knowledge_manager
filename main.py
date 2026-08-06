@@ -3,7 +3,7 @@ import json
 import time
 import uuid
 
-version = 0.6
+version = 0.7
 
 
 class Note():
@@ -15,6 +15,7 @@ class Note():
             self.id = id
 
         self.title = title
+        
 
         self.body = body
 
@@ -29,35 +30,36 @@ class Note():
         else:
             self.modified = modified
 
-
-    def change_title(self, new_title):
-
+    def update_title(self, new_title):
+        
         if not new_title:
-
-            print(f"Error: Invalid title.")
-            return
+        
+            print(f"\nError: Invalid title.")
+            return False
         
         if len(new_title) > 40:
 
-            print(f"Error: Invalid title length: {len(new_title) - 40} character(s) too long.")
-            return
+            print(f"\nError: Invalid title length: {len(new_title) - 40} character(s) too long.")
+            return False
 
-
+        self.modified = current_time()
         self.title = new_title
+        return True
 
-    def change_body(self, new_body):
+    def update_body(self, new_body):
 
         if len(new_body) > 100:
 
-            print(f"Error: Invalid body length. {len(new_body) - 100} character(s) too long.")
-            return
+            print(f"\nError: Invalid body length. {len(new_body) - 100} character(s) too long.")
+            return False
 
         self.body = new_body
+        self.modified = current_time()
+        return True
 
     def __str__(self):
 
         return f"{self.title.capitalize():<25} C: {self.created}, M: {self.modified}\n{self.body}\nNote ID: {self.id}\n"
-
 
 
 
@@ -70,6 +72,8 @@ def generate_id():
 def current_time():
 
     return time.strftime("%H:%M:%S")
+
+
 
 
 def header():
@@ -86,12 +90,11 @@ def main_screen_prompt():
     header()
 
     print(f"""
-1. Error: Open Notes Library
+1. Open Notes Library
 2. Create New Note
-3. Error: Edit Exisiting Note
-4. Error: Delete Existing Note
+3. Edit Exisiting Note
+4. Delete Existing Note
 5. Export Existing Notes
-6. DEBUG - Print user_notes list
 """)
 
 
@@ -127,19 +130,50 @@ Else, press Enter to create a new program.
         input("\n=Press any key to continue=\n")
 
 
+
+
 def display_notes():
-    print("Error")
-    return
+
     header()
-    if not len(user_notes):
-        print("\nNo existing notes\n")
-        return
-    for index, note in enumerate(user_notes, 1):
-        print(f"({index}) Title: {note["note_title"]}")
-        if note["note_body"]:
-            print(f" ╚═ {note["note_body"]}")
-        print(f"Created: {note["created"]}")
-        print(f"Last Modified: {note["modified"]}\n")
+
+    if not user_notes:
+
+        print("No notes saved.")
+        return False
+
+    print(f"Showing {len(user_notes)} notes.\n")
+
+    for index, object in enumerate(user_notes, 1):
+
+        print(f"({index}) {object}")
+
+    return True
+
+
+def select_note():
+
+    if display_notes():
+
+        selection_choice = input(f"Select a note by typing it's number: ")
+
+        try:
+
+            selection_choice = int(selection_choice)
+
+        except Exception:
+
+            print("\nError: Choice must be an integer.")
+            return False, None                     
+
+        if selection_choice > len(user_notes) or selection_choice < 1:
+
+            print("\nError: Choice outside bounds.")
+            return False, None
+
+
+        selection_choice -= 1
+
+        return True, selection_choice
 
 
 def create_note():
@@ -148,15 +182,19 @@ def create_note():
 
     new_note_title = input("\nEnter note title: ")
 
-    new_note_body = input("\nEnter note body: ")
-
     new_note = Note()
 
-    new_note.change_title(new_note_title)
+    if not new_note.update_title(new_note_title):
+
+        return  
+
+    new_note_body = input("\nEnter note body: ")
 
     if new_note_body:
 
-        new_note.change_body(new_note_body)
+        if not new_note.update_body(new_note_body):
+
+            return
 
     print("\nNote successfully created.")
 
@@ -164,81 +202,50 @@ def create_note():
 
 
 def edit_note():
-    print("Error")
-    return
+
+    valid, selection_choice = select_note()
+
+    if not valid:
+
+        return
+
     header()
-    edit_note_choice = input(
-        "\nEnter the title/name of the note to edit.\nCapitalisation doesn't matter.\n\nNote name: "
-    )
-    for note in user_notes:
 
-        if note["note_title"].lower() == edit_note_choice:
+    edit_note_choice = input("""
+What would you like to edit:
 
-            header()
-            print("\nNote successfully opened.\n")
+1 | Note Title
+2 | Note Body
+3 | Note Title & Note Body
+""")
 
-            print(f"Title: {note["note_title"]}")
+    selected_note = user_notes[selection_choice]
 
-            if note["note_body"]:
-                print(f"Body: {note["note_body"]}\n")
+    if edit_note_choice in ("1", "3"):
 
-            else:
-                print("Body: N/A\n")
+        new_title = input("Enter new note title: ")
 
-            while True:
-                print("To edit a section of the note, please type the number of the section from the list below:")
-                print("""\n1. Title\n2. Body""")
-                edit_note_choice_section = input("\n>>>")
-                if edit_note_choice_section in ("1", "2"):
-                    break
-                else:
-                    print("\nInvalid Input\n")
+        selected_note.update_title(new_title)
 
+    if edit_note_choice in ("2", "3"):
 
-            if edit_note_choice_section == "1":
-                print("Title selected")
-                new_title = input("\nPlease type the replacement title for this note: ")
-                try:
-                    temp_title = note["note_title"]
-                    note["note_title"] = new_title
-                    print(f"Note Title successfully changed: {temp_title} -> {new_title}")
+        new_body = input("Enter new note body: ")
 
-                except Exception as e:
-                    print(f"Error: Invalid Title {e}")
+        selected_note.update_body(new_body)
 
-            elif edit_note_choice_section == "2":
-                print("Body selected")
-                new_body = input("\nPlease type the replacement body for this note: ")
-                try:
-                    temp_body = note["note_body"]
-                    note["note_body"] = new_body
-                    print(f"Note Body successfully changed: {temp_body} -> {new_body}")
-
-                except Exception as e:
-                    print(f"Error: Invalid Body {e}")
-
-            note["modified"] = current_time()
-            return
-            # new inputs need to be checked under the same criteria as the original ones
-            # setup a class function __str__ for printing a note
-    else:
-        print("\nError: Note not found.\n")
-
-
+    
 def delete_note():
-    print("Error")
-    return
-    header()
-    delete_note_choice = input(
-        "\nEnter the title/name of the note to delete.\nCapitalisation doesn't matter.\n\nNote name: "
-    ).lower()
-    for note in user_notes:
-        if note["note_title"].lower() == delete_note_choice:
-            user_notes.remove(note)
-            print("\nNote successfully deleted.\n")
-            break
-    else:
-        print("\nError: Note not found.\n")
+
+        valid, selection_choice = select_note()
+
+        if not valid:
+
+            return
+
+        user_notes.remove(user_notes[selection_choice])
+
+        print("\nNote successfully removed.")
+        return
 
 
 def export_notes():
@@ -303,36 +310,41 @@ if file_loaded:
 
 
 while True:
+
     main_screen_prompt()
+
     try:
+
         main_screen_choice = int(input(">>>"))
 
-        if main_screen_choice not in (1, 2, 3, 4, 5, 6):
+        if main_screen_choice not in (1, 2, 3, 4, 5):
+
             raise ValueError
 
         elif main_screen_choice == 1:
+
             display_notes()
 
         elif main_screen_choice == 2:
+
             create_note()
 
         elif main_screen_choice == 3:
+
             edit_note()
 
         elif main_screen_choice == 4:
+
             delete_note()
 
         elif main_screen_choice == 5:
+
             export_notes()
 
-        elif main_screen_choice == 6:
-            print(user_notes)
-
-            for object in user_notes:
-                print(object)
 
 
     except ValueError:
-        print("\nInvalid Input: Must be an integer between 1-5")
+
+        print("\nError: Must be an integer between 1-5")
 
     input("\n=Press any key to continue=\n")
