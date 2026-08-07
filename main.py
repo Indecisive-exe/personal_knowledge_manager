@@ -3,35 +3,47 @@ import json
 import time
 import uuid
 
-version = 0.7
+version = 0.8
 
 
 class Note():
-    def __init__(self, id=None, title="", body="", created=None, modified=None):
 
-        if not id:
-            self.id = generate_id()
-        else:
-            self.id = id
+    def __init__(self, title, body="", id=None, created=None, modified=None):
+
+        if not self._validate_title(title):
+
+            raise Exception
 
         self.title = title
         
-
         self.body = body
 
-        if not created:
-            self.created = current_time()
+        if not id:
+
+            self.id = generate_id()
+            
         else:
+
+            self.id = id
+
+        if not created:
+
+            self.created = current_time()
+
+        else:
+
             self.created = created
 
         if not modified:
+
             self.modified = self.created
 
         else:
+
             self.modified = modified
 
-    def update_title(self, new_title):
-        
+    def _validate_title(self, new_title):
+
         if not new_title:
         
             print(f"\nError: Invalid title.")
@@ -42,19 +54,40 @@ class Note():
             print(f"\nError: Invalid title length: {len(new_title) - 40} character(s) too long.")
             return False
 
-        self.modified = current_time()
-        self.title = new_title
+        if new_title.strip() == "":
+
+            print(f"\nError: A title must contain characters.")
+            return False
+
         return True
 
-    def update_body(self, new_body):
+    def update_title(self, new_title):
+
+        if self._validate_title(new_title):
+
+            self.title = new_title
+
+            self.modified = current_time()
+
+        else:
+
+            return
+
+    def _validate_body(self, new_body):
 
         if len(new_body) > 100:
 
             print(f"\nError: Invalid body length. {len(new_body) - 100} character(s) too long.")
             return False
 
-        self.body = new_body
+        return True
+
+    def update_body(self, new_body):
+
         self.modified = current_time()
+
+        self.body = new_body
+
         return True
 
     def __str__(self):
@@ -180,26 +213,30 @@ def create_note():
 
     header()
 
-    new_note_title = input("\nEnter note title: ")
+    while True:
 
-    new_note = Note()
+        new_note_title = input("\nEnter note title: ")
 
-    if not new_note.update_title(new_note_title):
+        try:    
 
-        return  
+            new_note = Note(new_note_title)
+
+            break
+
+        except Exception:
+
+            continue
+
 
     new_note_body = input("\nEnter note body: ")
 
-    if new_note_body:
-
-        if not new_note.update_body(new_note_body):
-
-            return
+    new_note.update_body(new_note_body)
 
     print("\nNote successfully created.")
 
     user_notes.append(new_note)
 
+            
 
 def edit_note():
 
@@ -233,7 +270,7 @@ What would you like to edit:
 
         selected_note.update_body(new_body)
 
-    
+
 def delete_note():
 
         valid, selection_choice = select_note()
@@ -340,7 +377,6 @@ while True:
         elif main_screen_choice == 5:
 
             export_notes()
-
 
 
     except ValueError:
