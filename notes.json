@@ -1,16 +1,9 @@
 [
     {
-        "id": "9302769b-6b58-4ffe-91fb-c57e31a5223d",
         "title": "Shopping List",
         "body": "Bread, Milk, Eggs",
-        "created": "16:34:33",
-        "modified": "16:34:33"
-    },
-    {
-        "id": "aaadf229-28d9-4fd5-a130-8f6f97d99c36",
-        "title": "Cat names ",
-        "body": "Milo, Max, Mitchel",
-        "created": "16:35:04",
-        "modified": "16:35:04"
+        "id": "3548c6eb-71c8-4ecf-957e-8d98da70686e",
+        "created": "14:34:07",
+        "modified": "14:34:13"
     }
 ]
