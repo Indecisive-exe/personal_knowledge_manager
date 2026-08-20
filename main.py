@@ -5,6 +5,9 @@ import uuid
 
 version = 1.0
 
+#for settings class oneday:
+capitalisation = False
+
 
 class Note():
 
@@ -83,7 +86,11 @@ class Note():
 
     def __str__(self):
 
-        return f"{self.title.capitalize():<25} C: {self.created}, M: {self.modified}\n{self.body}\nNote ID: {self.id}\n"
+        if capitalisation:
+
+            return f"{self.title.capitalize():<25} C: {self.created}, M: {self.modified}\n{self.body}\nNote ID: {self.id}\n"
+
+        return f"{self.title:<25} C: {self.created}, M: {self.modified}\n{self.body}\nNote ID: {self.id}\n"
 
 
 
@@ -98,8 +105,6 @@ def current_time():
     return time.strftime("%H:%M:%S")
 
 
-
-
 def header():
 
     os.system("cls")
@@ -107,7 +112,7 @@ def header():
     print(f"""{"=" * 35}
 PERSONAL KNOWLEDGE MANAGER - v{version}
 {"=" * 35}""")
-    
+  
 
 def main_screen_prompt():
 
@@ -155,6 +160,7 @@ Else, press Enter to create a new program.
         input("\n=Press any key to continue=\n")
 
 
+user_notes = []
 
 
 def open_note(note_object):
@@ -180,48 +186,20 @@ def open_note(note_object):
     return
 
 
-def search_notes():
+def select_note(notes_list=user_notes):
 
     header()
 
-    search_notes_choice = input("\nEnter title to search for: ")
-
-    for index, object in enumerate(user_notes, 1):
-
-        if search_notes_choice.lower() in object.title.lower():
-
-            print(f"({index}) {object}")
-
-            continue
-
-        else:
-
-            print("\nNo notes found.")
-            return
-
-    valid, note_index = select_note()
-
-    if valid:
-
-        note_object = user_notes[note_index]
-
-        open_note(note_object)
-
-
-def select_note():
-
-    header()
-
-    if not user_notes:
+    if not notes_list:
 
         print("\nNo notes saved.")
         return False, None
 
     else:
 
-        print(f"Showing {len(user_notes)} notes.\n")
+        print(f"Showing {len(notes_list)} notes.\n")
 
-        for index, object in enumerate(user_notes, 1):
+        for index, object in enumerate(notes_list, 1):
 
             print(f"({index}) {object}")
 
@@ -240,7 +218,7 @@ def select_note():
             print("\nError: Choice must be an integer.")
             return False, None                     
 
-        if selection_choice > len(user_notes) or selection_choice < 1:
+        if selection_choice > len(notes_list) or selection_choice < 1:
 
             print("\nError: Choice outside bounds.")
             return False, None
@@ -363,51 +341,85 @@ def export_notes():
 
     header()
 
-    export_notes_filename = input("Input a filename or press Enter to use the default filename: 'notes.json'.\n")
+    if len(user_notes) >= 1:
 
-    if export_notes_filename == "":
-        filename = "notes.json"
+        export_notes_filename = input("Input a filename or press Enter to use the default filename: 'notes.json'.\n")
 
-    else:
-        filename = str(export_notes_filename + ".json")
-
-    export_note_list = []
-
-    for object in user_notes:
-
-        export_note_list.append(
-            {
-                "title" : object.title,
-                "body" : object.body,
-                "id" : object.id,
-                "created" : object.created,
-                "modified" : object.modified
-
-            }
-        )
-
-    try:
-
-        with open(filename, "x") as file:
-            json.dump(export_note_list, file, indent=4)
-
-            print(f"Notes successfully exported as: {filename}")
-
-    except FileExistsError:
-
-        if input("Error: File Already Exists. Do you want to overwrite it? Press Enter to confirm, otherwise press any other key.\n") == "":
-
-            with open(filename, "w") as file:
-                json.dump(export_note_list, file, indent=4)
-
-                print(f"Notes successfully exported as: {filename}\n")
+        if export_notes_filename == "":
+            filename = "notes.json"
 
         else:
-            print("\nFile Export Cancelled.\n")
-            return
+            filename = str(export_notes_filename + ".json")
+
+        export_note_list = []
+
+        for object in user_notes:
+
+            export_note_list.append(
+                {
+                    "title" : object.title,
+                    "body" : object.body,
+                    "id" : object.id,
+                    "created" : object.created,
+                    "modified" : object.modified
+
+                }
+            )
+
+        try:
+
+            with open(filename, "x") as file:
+                json.dump(export_note_list, file, indent=4)
+
+                print(f"Notes successfully exported as: {filename}")
+
+        except FileExistsError:
+
+            if input("Error: File Already Exists. Do you want to overwrite it? Press Enter to confirm, otherwise press any other key.\n") == "":
+
+                with open(filename, "w") as file:
+                    json.dump(export_note_list, file, indent=4)
+
+                    print(f"Notes successfully exported as: {filename}\n")
+
+            else:
+                print("\nFile Export Cancelled.\n")
+                return
+
+    else:
+
+        print("\nNo notes saved.")
+        return
 
 
-user_notes = []
+def search_notes():
+
+    header()
+
+    if user_notes:
+
+        possible_notes = []
+
+        search_notes_choice = input("\nEnter title to search for: ")
+
+        for object in user_notes:
+
+            if search_notes_choice.lower() in object.title.lower():
+
+                possible_notes.append(object)       
+                print(possible_notes)     
+
+        valid, note_index = select_note(possible_notes)
+
+        if valid:
+
+            open_note(possible_notes[note_index])
+
+    else:
+
+        print("\nNo notes saved.")
+        return
+
 
 file_loaded, file_data = load_file_screen()
 
@@ -471,6 +483,6 @@ while True:
 
     except ValueError:
 
-        print("\nError: Must be an integer between 1-5")
+        print("\nError: Must be an integer between 1-6")
 
     input("\n=Press any Enter to continue=\n")
