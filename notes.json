@@ -1,9 +1,22 @@
 [
     {
-        "title": "Shopping List",
-        "body": "Bread, Milk, Eggs",
-        "id": "3548c6eb-71c8-4ecf-957e-8d98da70686e",
-        "created": "14:34:07",
-        "modified": "14:34:13"
+        "title": "hello?",
+        "body": "is it me your looking for",
+        "id": "3351d741-7bbe-4ee2-a60e-bfa1d557cacf",
+        "created": "22:36:43",
+        "modified": "22:36:48"
+    },
+    {
+        "title": "Hi",
+        "body": "how are u",
+        "id": "8c9526bb-3755-4ce1-ab8f-a1349452226c",
+        "created": "22:37:08",
+        "modified": "22:37:12"
+    },
+    {
+        "autosave": false,
+        "autosave_file_name": "notes.json",
+        "capitalisation": false,
+        "max_body_length": 100
     }
 ]

@@ -3,10 +3,8 @@ import json
 import time
 import uuid
 
-version = 1.0
 
-#for settings class oneday:
-capitalisation = False
+version = "1.1.0"
 
 
 class Note():
@@ -86,11 +84,48 @@ class Note():
 
     def __str__(self):
 
-        if capitalisation:
+        if user_settings.capitalisation:
 
             return f"{self.title.capitalize():<25} C: {self.created}, M: {self.modified}\n{self.body}\nNote ID: {self.id}\n"
 
         return f"{self.title:<25} C: {self.created}, M: {self.modified}\n{self.body}\nNote ID: {self.id}\n"
+
+
+class Settings():
+    def __init__(self, autosave=True, autosave_file_name="notes.json", capitalisation=False, max_body=100):
+
+        self.autosave = autosave
+
+        self.autosave_file_name = autosave_file_name
+        
+        self.capitalisation = capitalisation
+
+        self.max_body = max_body
+
+        self.total_settings = 4
+
+    def toggle(self, setting):
+
+        setattr(self, setting, not getattr(self, setting))
+
+        print(f"Setting: '{setting}' is now [{self.setting_state(setting)}]")
+
+    def setting_state(self, setting):
+
+        return 'ON' if getattr(self, setting) else 'OFF'
+
+    def __str__(self):
+
+        return f"""
+Enter the index of the setting you want to change:\n
+
+1. Autosave Notes [{self.setting_state("autosave")}]
+2. Autosave Default File Name [Unavailable]
+3. Auto Capitalisation of Note Titles [{self.setting_state("capitalisation")}]
+4. Maximum Note Body Length [Unavailable]
+
+Press Enter twice to return.
+"""
 
 
 
@@ -125,6 +160,7 @@ def main_screen_prompt():
 4. Delete Existing Note
 5. Export Existing Notes
 6. Search 
+7. Settings
 """)
 
 
@@ -161,6 +197,8 @@ Else, press Enter to create a new program.
 
 
 user_notes = []
+
+user_settings = Settings()
 
 
 def open_note(note_object):
@@ -255,6 +293,8 @@ def create_note():
     print("\nNote successfully created.")
 
     user_notes.append(new_note)
+
+    autosave_notes()
             
 
 def edit_note(note_object):
@@ -312,6 +352,8 @@ What would you like to edit:
 
         selected_note.update_body(new_body)
 
+    autosave_notes()
+
 
 def delete_note(note_object):
 
@@ -334,6 +376,9 @@ def delete_note(note_object):
         user_notes.remove(selection_choice)
 
     print("\nNote successfully removed.")
+
+    autosave_notes()
+
     return
 
 
@@ -365,6 +410,15 @@ def export_notes():
 
                 }
             )
+
+        export_note_list.append(
+            {
+                "autosave" : user_settings.autosave,
+                "autosave_file_name" : user_settings.autosave_file_name,
+                "capitalisation" : user_settings.capitalisation,
+                "max_body_length" : user_settings.max_body
+            }
+        )
 
         try:
 
@@ -421,13 +475,111 @@ def search_notes():
         return
 
 
+def open_settings():
+
+
+    header()
+
+    print(user_settings)
+
+    open_settings_choice = input("\n>>>")
+
+    if open_settings_choice == "":
+
+        return
+
+
+    try:
+
+        open_settings_choice = int(open_settings_choice)
+
+        amount_of_settings = [i for i in range(1, user_settings.total_settings + 1)]
+
+        if open_settings_choice not in amount_of_settings:
+
+            raise Exception
+
+        if open_settings_choice == 1:
+
+            user_settings.toggle("autosave")
+
+        if open_settings_choice == 2:
+
+            print("Coming Soon")
+            return 
+
+        if open_settings_choice == 3:
+
+            user_settings.toggle("capitalisation")
+            
+        if open_settings_choice == 4:
+
+            print("Coming Soon")
+            return 
+
+        autosave_notes()
+
+
+        
+    except Exception as e:
+
+        print("Invalid Choice", e)
+        input("\nPress Enter\n")
+        return
+
+
+def autosave_notes():
+
+    if len(user_notes) >= 0:
+
+        export_note_list = []
+
+        for object in user_notes:
+
+            export_note_list.append(
+                {
+                    "title" : object.title,
+                    "body" : object.body,
+                    "id" : object.id,
+                    "created" : object.created,
+                    "modified" : object.modified
+
+                }
+            )
+
+        export_note_list.append(
+            {
+                "autosave" : user_settings.autosave,
+                "autosave_file_name" : user_settings.autosave_file_name,
+                "capitalisation" : user_settings.capitalisation,
+                "max_body_length" : user_settings.max_body
+            }
+        )
+
+
+        with open(user_settings.autosave_file_name, "w") as file:
+            json.dump(export_note_list, file, indent=4)
+
+            print(f"\n(AUTOSAVE) Save exported as: {user_settings.autosave_file_name}")
+
+
+    else:
+
+        return
+
+
 file_loaded, file_data = load_file_screen()
+
 
 if file_loaded:
 
-    for object in file_data:
+    for object in file_data[:-1]:
 
         user_notes.append(Note(object["title"], object["body"], object["id"], object["created"], object["modified"]))
+
+    for attrribute in file_data[-1:]:
+
+        user_settings = Settings(attrribute["autosave"], attrribute["autosave_file_name"], attrribute["capitalisation"], attrribute["max_body_length"])
 
     input("\nFile successfully loaded. Press any key to continue.")
 
@@ -440,7 +592,7 @@ while True:
 
         main_screen_choice = int(input(">>>"))
 
-        if main_screen_choice not in (1, 2, 3, 4, 5, 6):
+        if main_screen_choice not in (1, 2, 3, 4, 5, 6, 7):
 
             raise ValueError
 
@@ -480,9 +632,13 @@ while True:
 
             search_notes()
 
+        elif main_screen_choice == 7:
+
+            open_settings()
+
 
     except ValueError:
 
-        print("\nError: Must be an integer between 1-6")
+        print("\nError: Must be an integer between 1-7")
 
     input("\n=Press any Enter to continue=\n")
