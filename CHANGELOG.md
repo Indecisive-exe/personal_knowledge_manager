@@ -1,6 +1,16 @@
 ## Version History
 
 
+### v1.2.0
+- Finished the Settings class
+- 6 Editable Settings: 
+1. Autosave Notes 
+2. Autosave Default File Name
+3. Default File Extension 
+4. Maximum Note Title Length
+5. Maximum Note Body Length 
+6. Auto Capitalisation of Note Titles
+
 ### v1.1.1
 - Autosave can now be disabled 
 - Added Note body validation

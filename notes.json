@@ -1,15 +1,17 @@
 [
     {
-        "title": "Im going to disable autosave",
-        "body": "Goodbye",
-        "id": "5e917e55-fb33-48c9-868e-780e08df8ceb",
-        "created": "15:03:17",
-        "modified": "15:03:17"
+        "title": "test",
+        "body": "etst",
+        "id": "a46137d0-876d-4b16-965c-906ef835e401",
+        "created": "22:20:03",
+        "modified": "22:20:03"
     },
     {
-        "autosave": false,
-        "autosave_file_name": "notes.json",
-        "capitalisation": false,
-        "max_body_length": 100
+        "autosave": true,
+        "autosave_file_name": "notes",
+        "default_file_extension": ".json",
+        "max_title": 40,
+        "max_body_length": 100,
+        "capitalisation": true
     }
 ]

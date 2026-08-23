@@ -16,15 +16,16 @@
 ### [ ] escape buttons for each function
 ### [ ] encryption
 ### [ ] custom exceptions for title and body validation
-### [ ] dont crash the program if file loaded is invalid, catch KeyError
+### [-] dont crash the program if file loaded is invalid, catch KeyError
+### [ ] if no extension on input file name assume .json 
 
 ## Settings
 ### [ ] remove double enter to return
 ### [-] autosave
-### [ ] autosave default file name
+### [-] autosave default file name
 ### [-] max body length
 ### [ ] auto note formatting???
-### [ ] max title length
+### [-] max title length
 
 
 

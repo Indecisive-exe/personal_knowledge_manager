@@ -4,7 +4,7 @@ import time
 import uuid
 
 
-version = "1.1.1"
+version = "1.2.0"
 
 
 class Note():
@@ -114,23 +114,27 @@ class Note():
 
 class Settings():
 
-    def __init__(self, autosave=True, autosave_file_name="notes.json", capitalisation=True, max_body=100):
+    def __init__(self, autosave=True, autosave_file_name="notes", default_file_extension=".json", capitalisation=True, max_title=40, max_body=100):
 
         self.autosave = autosave
 
         self.autosave_file_name = autosave_file_name
+
+        self.default_file_extension = default_file_extension
         
         self.capitalisation = capitalisation
 
+        self.max_title = max_title
+
         self.max_body = max_body
 
-        self.total_settings = 4
+        self.total_settings = 6
 
     def toggle(self, setting):
 
         setattr(self, setting, not getattr(self, setting))
 
-        print(f"Setting: '{setting}' is now [{self.setting_state(setting)}]")
+        print(f"\nSetting: '{setting}' is now [{self.setting_state(setting)}]")
 
     def setting_state(self, setting):
 
@@ -142,9 +146,11 @@ class Settings():
 Enter the index of the setting you want to change:\n
 
 1. Autosave Notes [{self.setting_state("autosave")}]
-2. Autosave Default File Name [Unavailable]
-3. Auto Capitalisation of Note Titles [{self.setting_state("capitalisation")}]
-4. Maximum Note Body Length [Unavailable]
+2. Autosave Default File Name [{self.autosave_file_name}]
+3. Default File Extension [{self.default_file_extension}]
+4. Maximum Note Title Length [{self.max_title}]
+5. Maximum Note Body Length [{self.max_body}]
+6. Auto Capitalisation of Note Titles [{self.setting_state("capitalisation")}]
 
 Press Enter twice to return.
 """
@@ -195,7 +201,7 @@ def load_file_screen():
         header()
 
         print(f"""
-To load a previous notes file, paste it's filename now.
+To load a previous notes file, paste it's filename now including the file extension e.g '.json'.
 Else, press Enter to create a new program.
     """)
         
@@ -209,7 +215,7 @@ Else, press Enter to create a new program.
 
             try:
 
-                with open((load_file_filename + ".json"), "r") as file:
+                with open((load_file_filename), "r") as file:
 
                     file_data = json.load(file)
                     
@@ -229,7 +235,7 @@ Else, press Enter to create a new program.
 
                 for attrribute in file_data[-1:]:
 
-                    user_settings = Settings(attrribute["autosave"], attrribute["autosave_file_name"], attrribute["capitalisation"], attrribute["max_body_length"])
+                    user_settings = Settings(attrribute["autosave"], attrribute["autosave_file_name"], attrribute["default_file_extension"], attrribute["max_title"], attrribute["max_body_length"], attrribute["capitalisation"])
 
                 input("\nFile successfully loaded. Press any key to continue.")
 
@@ -240,6 +246,18 @@ Else, press Enter to create a new program.
                 print("\nError: Invalid File for this version")
 
         input("\nPress Enter to continue\n")
+
+
+def settings_save_data():
+
+    return {
+"autosave" : user_settings.autosave,
+"autosave_file_name" : user_settings.autosave_file_name,
+"default_file_extension" : user_settings.default_file_extension,
+"max_title" : user_settings.max_title,
+"max_body_length" : user_settings.max_body,
+"capitalisation" : user_settings.capitalisation
+}
 
 
 user_notes = []
@@ -300,11 +318,13 @@ def select_note(notes_list=user_notes):
         except Exception:
 
             print("\nError: Choice must be an integer.")
+
             return False, None                     
 
         if selection_choice > len(notes_list) or selection_choice < 1:
 
             print("\nError: Choice outside bounds.")
+
             return False, None
 
 
@@ -372,14 +392,7 @@ def edit_note(note_object):
 
     else:
 
-        valid = True
-
         selected_note = note_object
-
-
-    if not valid:
-
-        return
 
     header()
 
@@ -417,7 +430,6 @@ What would you like to edit:
 
         if edit_note_choice in (2, 3):
 
-
             while True:
 
                 new_body = input("Enter new note body: ")
@@ -453,8 +465,6 @@ def delete_note(note_object):
 
     else:
 
-        valid = True
-
         selection_choice = note_object
 
         user_notes.remove(selection_choice)
@@ -462,8 +472,6 @@ def delete_note(note_object):
     print("\nNote successfully removed.")
 
     autosave_notes()
-
-    return
 
 
 def export_notes():
@@ -475,10 +483,10 @@ def export_notes():
         export_notes_filename = input("Input a filename or press Enter to use the default filename: 'notes.json'.\n")
 
         if export_notes_filename == "":
-            filename = "notes.json"
+            filename = "notes" + user_settings.default_file_extension
 
         else:
-            filename = str(export_notes_filename + ".json")
+            filename = export_notes_filename + user_settings.default_file_extension
 
         export_note_list = []
 
@@ -496,12 +504,7 @@ def export_notes():
             )
 
         export_note_list.append(
-            {
-                "autosave" : user_settings.autosave,
-                "autosave_file_name" : user_settings.autosave_file_name,
-                "capitalisation" : user_settings.capitalisation,
-                "max_body_length" : user_settings.max_body
-            }
+            settings_save_data()
         )
 
         try:
@@ -509,11 +512,11 @@ def export_notes():
             with open(filename, "x") as file:
                 json.dump(export_note_list, file, indent=4)
 
-                print(f"Notes successfully exported as: {filename}")
+                print(f"\nNotes successfully exported as: {filename}")
 
         except FileExistsError:
 
-            if input("Error: File Already Exists. Do you want to overwrite it? Press Enter to confirm, otherwise press any other key.\n") == "":
+            if input("\nError: File Already Exists. Do you want to overwrite it? Press Enter to confirm, otherwise press any other key.\n") == "":
 
                 with open(filename, "w") as file:
                     json.dump(export_note_list, file, indent=4)
@@ -522,12 +525,10 @@ def export_notes():
 
             else:
                 print("\nFile Export Cancelled.\n")
-                return
 
     else:
 
         print("\nNo notes saved.")
-        return
 
 
 def search_notes():
@@ -556,11 +557,9 @@ def search_notes():
     else:
 
         print("\nNo notes saved.")
-        return
 
 
 def open_settings():
-
 
     header()
 
@@ -583,23 +582,65 @@ def open_settings():
 
             raise Exception
 
-        if open_settings_choice == 1:
+        elif open_settings_choice == 1:
 
             user_settings.toggle("autosave")
 
-        if open_settings_choice == 2:
+        elif open_settings_choice == 2:
 
-            print("Coming Soon")
+            new_autosave_file_name = input("\nType the new file name: ")
+
+            print(f"\nFile name changed. {user_settings.autosave_file_name} -> {new_autosave_file_name}")
+
+            user_settings.autosave_file_name = new_autosave_file_name
+
             return 
 
-        if open_settings_choice == 3:
+        elif open_settings_choice == 3:
+
+            new_default_file_extension_choice = input("\nType the new default file extension: ")
+
+            print(f"\nDefault file extension changed: {user_settings.default_file_extension} -> {new_default_file_extension_choice}")
+
+            user_settings.default_file_extension = new_default_file_extension_choice
+
+            return
+            
+        elif open_settings_choice == 4:
+
+            try:
+
+                new_max_title = int(input("\nEnter new max note title length: "))
+
+            except TypeError:
+
+                print("\nInvalid Input: Must be an integer")
+
+                return
+
+            print(f"\nMax length of Note title changed: {user_settings.max_title} -> {new_max_title}")
+
+            user_settings.max_title = new_max_title
+
+        elif open_settings_choice == 5:
+
+            try:
+
+                new_max_body = int(input("\nEnter new max note body length: "))
+
+            except TypeError:
+
+                print("\nInvalid Input: Must be an integer")
+
+                return
+
+            print(f"\nMax length of Note body changed: {user_settings.max_body} -> {new_max_body}")
+
+            user_settings.max_body = new_max_body
+
+        elif open_settings_choice == 6:
 
             user_settings.toggle("capitalisation")
-            
-        if open_settings_choice == 4:
-
-            print("Coming Soon")
-            return 
 
         autosave_notes()
 
@@ -634,19 +675,16 @@ def autosave_notes():
                 )
 
             export_note_list.append(
-                {
-                    "autosave" : user_settings.autosave,
-                    "autosave_file_name" : user_settings.autosave_file_name,
-                    "capitalisation" : user_settings.capitalisation,
-                    "max_body_length" : user_settings.max_body
-                }
+               settings_save_data() 
             )
 
 
-            with open(user_settings.autosave_file_name, "w") as file:
+            filename = user_settings.autosave_file_name + user_settings.default_file_extension
+            
+            with open(filename, "w") as file:
                 json.dump(export_note_list, file, indent=4)
 
-                print(f"\n(AUTOSAVE) Save exported as: {user_settings.autosave_file_name}")
+                print(f"\n(AUTOSAVE) Save exported as: {filename}")
 
 
     else:
