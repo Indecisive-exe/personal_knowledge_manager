@@ -4,16 +4,14 @@ import time
 import uuid
 
 
-version = "1.1.0"
+version = "1.1.1"
 
 
 class Note():
 
     def __init__(self, title, body="", id=None, created=None, modified=None):
 
-        if not self._validate_title(title):
-
-            raise Exception
+        self._validate_title(title)
 
         self.title = title
         
@@ -29,7 +27,7 @@ class Note():
 
         if not created:
 
-            self.created = current_time()
+            self.created = get_time()
 
         else:
 
@@ -45,54 +43,78 @@ class Note():
 
     def _validate_title(self, new_title):
 
+        invalid = False
+
         if not new_title:
         
             print(f"\nError: Invalid title.")
-            return False
+
+            invalid = True
         
-        if len(new_title) > 40:
+        elif len(new_title) > 40:
 
             print(f"\nError: Invalid title length: {len(new_title) - 40} character(s) too long.")
-            return False
 
-        if not new_title.strip():
+            invalid = True
+
+        elif not new_title.strip():
 
             print(f"\nError: A title must contain characters.")
-            return False
 
-        return True
+            invalid = True
+
+        if invalid:
+
+            raise NameError
 
     def update_title(self, new_title):
 
-        if self._validate_title(new_title):
+        self._validate_title(new_title)
 
-            self.title = new_title
+        self.title = new_title
 
-            self.modified = current_time()
+        self.modified = get_time()
 
-        else:
+        return
 
-            raise Exception
+    def _validate_body(self, new_body):
 
-    def update_body(self, new_body):
+        invalid = False
 
-        self.modified = current_time()
+        if len(new_body.strip()) >= user_settings.max_body:
+
+            print(f"\nError: Invalid Note Boy length: {len(new_body) - user_settings.max_body} character(s) too long.")
+
+            invalid = True
+
+        if invalid:
+
+            raise TypeError
+
+    def update_body(self, new_body, update_modified=True):
+
+        self._validate_body(new_body)
 
         self.body = new_body
 
-        return True
+        if update_modified:
 
+            self.modified = get_time()
+
+        return
+        
     def __str__(self):
 
         if user_settings.capitalisation:
 
-            return f"{self.title.capitalize():<25} C: {self.created}, M: {self.modified}\n{self.body}\nNote ID: {self.id}\n"
+            return f"{self.title.capitalize():<20} C: {self.created}, M: {self.modified}\n{self.body}\nNote ID: {self.id}\n"
 
-        return f"{self.title:<25} C: {self.created}, M: {self.modified}\n{self.body}\nNote ID: {self.id}\n"
+        return f"{self.title:<20} C: {self.created}, M: {self.modified}\n{self.body}\nNote ID: {self.id}\n"
 
 
 class Settings():
-    def __init__(self, autosave=True, autosave_file_name="notes.json", capitalisation=False, max_body=100):
+
+    def __init__(self, autosave=True, autosave_file_name="notes.json", capitalisation=True, max_body=100):
 
         self.autosave = autosave
 
@@ -135,7 +157,7 @@ def generate_id():
     return str(uuid.uuid4())
 
 
-def current_time():
+def get_time():
 
     return time.strftime("%H:%M:%S")
 
@@ -168,6 +190,8 @@ def load_file_screen():
 
     while True:
 
+        file_loaded = False
+
         header()
 
         print(f"""
@@ -179,26 +203,48 @@ Else, press Enter to create a new program.
 
         if load_file_filename == "":
 
-            return False, None
+            return Settings()
 
         else:
 
             try:
 
                 with open((load_file_filename + ".json"), "r") as file:
-                    data = json.load(file)
-                    return True, data
+
+                    file_data = json.load(file)
+                    
+                    file_loaded = True
                 
             except FileNotFoundError:
 
-                print("\nError: Invalid file name.")
+                print("\nError: Invalid file name.") 
 
-        input("\n=Press any key to continue=\n")
+        if file_loaded:
+
+            try:
+
+                for object in file_data[:-1]:
+
+                    user_notes.append(Note(object["title"], object["body"], object["id"], object["created"], object["modified"]))
+
+                for attrribute in file_data[-1:]:
+
+                    user_settings = Settings(attrribute["autosave"], attrribute["autosave_file_name"], attrribute["capitalisation"], attrribute["max_body_length"])
+
+                input("\nFile successfully loaded. Press any key to continue.")
+
+                return user_settings
+
+            except KeyError:
+
+                print("\nError: Invalid File for this version")
+
+        input("\nPress Enter to continue\n")
 
 
 user_notes = []
 
-user_settings = Settings()
+user_settings = load_file_screen()
 
 
 def open_note(note_object):
@@ -281,14 +327,29 @@ def create_note():
 
             break
 
-        except Exception:
+        except NameError:
+
+            continue
+
+        except TypeError:
 
             continue
 
 
-    new_note_body = input("\nEnter note body: ")
+    while True:
 
-    new_note.update_body(new_note_body)
+        new_note_body = input("\nEnter note body: ")
+
+        try:
+
+            new_note.update_body(new_note_body, False)
+
+            break
+
+        except TypeError:
+
+            continue  
+
 
     print("\nNote successfully created.")
 
@@ -330,29 +391,52 @@ What would you like to edit:
 3 | Note Title & Note Body
 """)
 
+    try:
 
-    if edit_note_choice in ("1", "3"):
+        edit_note_choice = int(edit_note_choice)
 
-        while True:
+        if edit_note_choice not in (1, 2, 3):
 
-            new_title = input("Enter new note title: ")
+            raise TypeError
 
-            try:
+        if edit_note_choice in (1, 3):
 
-                selected_note.update_title(new_title)  
-                break 
+            while True:
 
-            except Exception:
+                new_title = input("Enter new note title: ")
 
-                continue
+                try:
 
-    if edit_note_choice in ("2", "3"):
+                    selected_note.update_title(new_title)  
 
-        new_body = input("Enter new note body: ")
+                    break 
 
-        selected_note.update_body(new_body)
+                except NameError:
 
-    autosave_notes()
+                    continue
+
+        if edit_note_choice in (2, 3):
+
+
+            while True:
+
+                new_body = input("Enter new note body: ")
+
+                try:
+
+                    selected_note.update_body(new_body)
+
+                    break
+
+                except TypeError:
+
+                    continue
+
+        autosave_notes()
+
+    except TypeError:
+
+        print("Invalid choice")
 
 
 def delete_note(note_object):
@@ -530,58 +614,44 @@ def open_settings():
 
 def autosave_notes():
 
-    if len(user_notes) >= 0:
+    if user_settings.autosave:
 
-        export_note_list = []
+        if len(user_notes) >= 0:
 
-        for object in user_notes:
+            export_note_list = []
+
+            for object in user_notes:
+
+                export_note_list.append(
+                    {
+                        "title" : object.title,
+                        "body" : object.body,
+                        "id" : object.id,
+                        "created" : object.created,
+                        "modified" : object.modified
+
+                    }
+                )
 
             export_note_list.append(
                 {
-                    "title" : object.title,
-                    "body" : object.body,
-                    "id" : object.id,
-                    "created" : object.created,
-                    "modified" : object.modified
-
+                    "autosave" : user_settings.autosave,
+                    "autosave_file_name" : user_settings.autosave_file_name,
+                    "capitalisation" : user_settings.capitalisation,
+                    "max_body_length" : user_settings.max_body
                 }
             )
 
-        export_note_list.append(
-            {
-                "autosave" : user_settings.autosave,
-                "autosave_file_name" : user_settings.autosave_file_name,
-                "capitalisation" : user_settings.capitalisation,
-                "max_body_length" : user_settings.max_body
-            }
-        )
 
+            with open(user_settings.autosave_file_name, "w") as file:
+                json.dump(export_note_list, file, indent=4)
 
-        with open(user_settings.autosave_file_name, "w") as file:
-            json.dump(export_note_list, file, indent=4)
-
-            print(f"\n(AUTOSAVE) Save exported as: {user_settings.autosave_file_name}")
+                print(f"\n(AUTOSAVE) Save exported as: {user_settings.autosave_file_name}")
 
 
     else:
 
         return
-
-
-file_loaded, file_data = load_file_screen()
-
-
-if file_loaded:
-
-    for object in file_data[:-1]:
-
-        user_notes.append(Note(object["title"], object["body"], object["id"], object["created"], object["modified"]))
-
-    for attrribute in file_data[-1:]:
-
-        user_settings = Settings(attrribute["autosave"], attrribute["autosave_file_name"], attrribute["capitalisation"], attrribute["max_body_length"])
-
-    input("\nFile successfully loaded. Press any key to continue.")
 
 
 while True:
