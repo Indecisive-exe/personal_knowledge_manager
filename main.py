@@ -4,7 +4,51 @@ import time
 import uuid
 
 
-version = "1.2.1"
+version = "1.2.2"
+
+
+class Settings():
+
+    def __init__(self, autosave=True, autosave_file_name="notes", default_file_extension=".json", max_title=40, max_body=100, capitalisation=True):
+
+        self.autosave = autosave
+
+        self.autosave_file_name = autosave_file_name
+
+        self.default_file_extension = default_file_extension
+        
+        self.capitalisation = capitalisation
+
+        self.max_title = max_title
+
+        self.max_body = max_body
+
+        self.total_settings = 6
+
+    def toggle(self, setting):
+
+        setattr(self, setting, not getattr(self, setting))
+
+        print(f"\nSetting: '{setting}' is now [{self.setting_state(setting)}]")
+
+    def setting_state(self, setting):
+
+        return 'ON' if getattr(self, setting) else 'OFF'
+
+    def __str__(self):
+
+        return f"""
+Enter the index of the setting you want to change:\n
+
+1. Autosave Notes [{self.setting_state("autosave")}]
+2. Autosave Default File Name [{self.autosave_file_name}]
+3. Default File Extension [{self.default_file_extension}]
+4. Maximum Note Title Length [{self.max_title}]
+5. Maximum Note Body Length [{self.max_body}]
+6. Auto Capitalisation of Note Titles [{self.setting_state("capitalisation")}]
+
+Press Enter twice to return.
+"""
 
 
 class Note():
@@ -14,6 +58,8 @@ class Note():
         self._validate_title(title)
 
         self.title = title
+
+        self._validate_body(body)
         
         self.body = body
 
@@ -102,60 +148,48 @@ class Note():
             self.modified = get_time()
 
         return
+
+    @classmethod
+    def from_file_data(cls, data):
+
+        note = cls.__new__(cls)
+
+        note.title = data["title"]
+        note.body = data["body"]
+        note.id = data["id"]
+        note.created = data["created"]
+        note.modified = data["modified"]
+
+        return note
         
     def __str__(self):
 
         if user_settings.capitalisation:
 
-            return f"{self.title.capitalize():<20} C: {self.created}, M: {self.modified}\n{self.body}\nNote ID: {self.id}\n"
+            return f"{generate_note_title(self.title):<20} C: {self.created}, M: {self.modified}\n{self.body}\nNote ID: {self.id}\n"
 
-        return f"{self.title:<20} C: {self.created}, M: {self.modified}\n{self.body}\nNote ID: {self.id}\n"
-
-
-class Settings():
-
-    def __init__(self, autosave=True, autosave_file_name="notes", default_file_extension=".json", capitalisation=True, max_title=40, max_body=100):
-
-        self.autosave = autosave
-
-        self.autosave_file_name = autosave_file_name
-
-        self.default_file_extension = default_file_extension
-        
-        self.capitalisation = capitalisation
-
-        self.max_title = max_title
-
-        self.max_body = max_body
-
-        self.total_settings = 6
-
-    def toggle(self, setting):
-
-        setattr(self, setting, not getattr(self, setting))
-
-        print(f"\nSetting: '{setting}' is now [{self.setting_state(setting)}]")
-
-    def setting_state(self, setting):
-
-        return 'ON' if getattr(self, setting) else 'OFF'
-
-    def __str__(self):
-
-        return f"""
-Enter the index of the setting you want to change:\n
-
-1. Autosave Notes [{self.setting_state("autosave")}]
-2. Autosave Default File Name [{self.autosave_file_name}]
-3. Default File Extension [{self.default_file_extension}]
-4. Maximum Note Title Length [{self.max_title}]
-5. Maximum Note Body Length [{self.max_body}]
-6. Auto Capitalisation of Note Titles [{self.setting_state("capitalisation")}]
-
-Press Enter twice to return.
-"""
+        return f"{generate_note_title(self.title):<20} C: {self.created}, M: {self.modified}\n{self.body}\nNote ID: {self.id}\n"
 
 
+
+
+def generate_note_title(note_title):
+
+    note_title_length = len(note_title)
+
+    if note_title_length >= 20:
+
+        output = note_title[:17] + "..."
+
+    else:
+
+        output = note_title
+
+    if user_settings.capitalisation:
+
+        output.capitalize()
+
+    return output
 
 
 def generate_id():
@@ -239,7 +273,7 @@ Press Enter without typing a filename to start with a new notes file.
 
                 for object in file_data[:-1]:
 
-                    user_notes.append(Note(object["title"], object["body"], object["id"], object["created"], object["modified"]))
+                    user_notes.append(Note.from_file_data(object))
 
                 for attrribute in file_data[-1:]:
 
@@ -556,6 +590,12 @@ def search_notes():
         possible_notes = []
 
         search_notes_choice = input("\nEnter title to search for: ")
+
+        if search_notes_choice == "":
+
+            print("Invalid Search Term")
+
+            return
 
         for object in user_notes:
 

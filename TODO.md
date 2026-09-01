@@ -6,7 +6,8 @@
 ### [ ] clean up inputs
 ### [ ] add loading using wait()
 ### [ ] add dates to created and modified times -- only if time > 24 hours change to date
-### [ ] add elipses if note title/body isnt fully shown 
+### [-] add elipses if note title/body isnt fully shown
+### [ ] show current title/body whilst editing 
 
 ## Functional
 ### [-] search function
@@ -27,7 +28,11 @@
 ### [ ] auto note formatting???
 ### [-] max title length
 
-
+## Issues
+### [ ] - Improve handling of completely invalid/corrupted note files e.g random .txt files 
+### [ ] - Wrong note data types crash when they are called 
+### [ ] - Duplicate IDs can exist
+KSKS
 
 
 

@@ -1,6 +1,11 @@
 ## Version History
 
 
+### v1.2.2
+- Fixed notes loading to function before user_settings has been initialised
+- Added Note.from_saved_data() class method to bypass the validation
+- Elipses added if a note title is logner than 17 characters
+
 ### v1.2.1
 - Loading a file assumes ".json" unless a file extension is provided
 - Title length setting is functional, whoops
@@ -22,12 +27,10 @@
 - Modified time and Created time are now identical when a new note is created
 - Refactored the file loading screen to handle invalid files
 
-
 ### v1.1.0
 - Created Settings Class
 - Settings Screen
 - Autosave and Capitalisation Features
-
 
 ### v1.0.1
 - Refactored Search function
