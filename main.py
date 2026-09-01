@@ -4,7 +4,7 @@ import time
 import uuid
 
 
-version = "1.2.0"
+version = "1.2.1"
 
 
 class Note():
@@ -51,9 +51,9 @@ class Note():
 
             invalid = True
         
-        elif len(new_title) > 40:
+        elif len(new_title) > user_settings.max_title:
 
-            print(f"\nError: Invalid title length: {len(new_title) - 40} character(s) too long.")
+            print(f"\nError: Invalid title length: {len(new_title) - user_settings.max_title} character(s) too long.")
 
             invalid = True
 
@@ -81,7 +81,7 @@ class Note():
 
         invalid = False
 
-        if len(new_body.strip()) >= user_settings.max_body:
+        if len(new_body.strip()) > user_settings.max_body:
 
             print(f"\nError: Invalid Note Boy length: {len(new_body) - user_settings.max_body} character(s) too long.")
 
@@ -188,8 +188,7 @@ def main_screen_prompt():
 4. Delete Existing Note
 5. Export Existing Notes
 6. Search 
-7. Settings
-""")
+7. Settings""")
 
 
 def load_file_screen():
@@ -201,8 +200,9 @@ def load_file_screen():
         header()
 
         print(f"""
-To load a previous notes file, paste it's filename now including the file extension e.g '.json'.
-Else, press Enter to create a new program.
+To load a previous notes file, enter its filename.
+If no file extension is provided, '.json' will be assumed automatically.
+Press Enter without typing a filename to start with a new notes file.
     """)
         
         load_file_filename = input(">>>")
@@ -212,6 +212,14 @@ Else, press Enter to create a new program.
             return Settings()
 
         else:
+
+            if "." not in load_file_filename:
+
+                load_file_filename += ".json"
+
+            if load_file_filename.endswith("."):
+
+                load_file_filename += ".json"
 
             try:
 
@@ -269,7 +277,15 @@ def open_note(note_object):
 
     header()
 
-    print(note_object)
+    print(f"""
+\033[1m{note_object.title.center((35 - len(note_object.title) // 2))}\033[0m
+
+{note_object.body}
+
+Created: {note_object.created}
+Last Modified: {note_object.modified}
+
+""")
 
     open_note_choice = input("[1. Edit] [2. Delete] [3. Close]\n")
 
@@ -646,10 +662,10 @@ def open_settings():
 
 
         
-    except Exception as e:
+    except Exception:
 
-        print("Invalid Choice", e)
-        input("\nPress Enter\n")
+        print("Invalid Choice")
+
         return
 
 

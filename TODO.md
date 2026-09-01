@@ -17,7 +17,7 @@
 ### [ ] encryption
 ### [ ] custom exceptions for title and body validation
 ### [-] dont crash the program if file loaded is invalid, catch KeyError
-### [ ] if no extension on input file name assume .json 
+### [-] if no extension on input file name assume .json 
 
 ## Settings
 ### [ ] remove double enter to return

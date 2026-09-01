@@ -1,6 +1,10 @@
 ## Version History
 
 
+### v1.2.1
+- Loading a file assumes ".json" unless a file extension is provided
+- Title length setting is functional, whoops
+
 ### v1.2.0
 - Finished the Settings class
 - 6 Editable Settings: 
