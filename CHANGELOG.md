@@ -1,10 +1,15 @@
 ## Version History
 
 
+### v1.2.3
+- Small UI Improvements
+- Smaller and more coordinated interfaces
+- Enter no longer needs to be inputted twice to escape for better ease of use 
+
 ### v1.2.2
 - Fixed notes loading to function before user_settings has been initialised
 - Added Note.from_saved_data() class method to bypass the validation
-- Elipses added if a note title is logner than 17 characters
+- Elipses added if a note title is longer than 17 characters
 
 ### v1.2.1
 - Loading a file assumes ".json" unless a file extension is provided

@@ -1,23 +1,16 @@
 [
     {
-        "title": "test",
-        "body": "hguhklgljh",
-        "id": "6e7a44e5-f9ca-49ad-bce3-58f8d91d7d78",
-        "created": "12:04:07",
-        "modified": "12:05:58"
-    },
-    {
-        "title": "chicki",
-        "body": "njkkhjkhlk",
-        "id": "dfac7521-3064-439d-9a9c-fe8d83fe51ba",
-        "created": "12:04:27",
-        "modified": "12:05:16"
+        "title": "new UI",
+        "body": "woooooooooo",
+        "id": "1cf84e3a-ec81-4242-b65d-b5491452864f",
+        "created": "16:44:21",
+        "modified": "16:44:21"
     },
     {
         "autosave": true,
         "autosave_file_name": "notes",
         "default_file_extension": ".json",
-        "max_title": 12,
+        "max_title": 40,
         "max_body_length": 100,
         "capitalisation": true
     }

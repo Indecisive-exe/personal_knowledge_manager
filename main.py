@@ -4,7 +4,7 @@ import time
 import uuid
 
 
-version = "1.2.2"
+version = "1.2.3"
 
 
 class Settings():
@@ -38,17 +38,16 @@ class Settings():
     def __str__(self):
 
         return f"""
-Enter the index of the setting you want to change:\n
+Enter the index of the setting you want to change:
 
-1. Autosave Notes [{self.setting_state("autosave")}]
-2. Autosave Default File Name [{self.autosave_file_name}]
-3. Default File Extension [{self.default_file_extension}]
-4. Maximum Note Title Length [{self.max_title}]
-5. Maximum Note Body Length [{self.max_body}]
-6. Auto Capitalisation of Note Titles [{self.setting_state("capitalisation")}]
+(1) Autosave Notes [{self.setting_state("autosave")}]
+(2) Autosave Default File Name [{self.autosave_file_name}]
+(3) Default File Extension [{self.default_file_extension}]
+(4) Maximum Note Title Length [{self.max_title}]
+(5) Maximum Note Body Length [{self.max_body}]
+(6) Auto Capitalisation of Note Titles [{self.setting_state("capitalisation")}]
 
-Press Enter twice to return.
-"""
+Press Enter to return."""
 
 
 class Note():
@@ -166,9 +165,9 @@ class Note():
 
         if user_settings.capitalisation:
 
-            return f"{generate_note_title(self.title):<20} C: {self.created}, M: {self.modified}\n{self.body}\nNote ID: {self.id}\n"
+            return f"{generate_note_title(self.title):<20} C: {self.created}, M: {self.modified}\n{self.body}\nID: {self.id}\n"
 
-        return f"{generate_note_title(self.title):<20} C: {self.created}, M: {self.modified}\n{self.body}\nNote ID: {self.id}\n"
+        return f"{generate_note_title(self.title):<20} C: {self.created}, M: {self.modified}\n{self.body}\nID: {self.id}\n"
 
 
 
@@ -216,13 +215,12 @@ def main_screen_prompt():
     header()
 
     print(f"""
-1. Open Notes Library
-2. Create New Note
-3. Edit Exisiting Note
-4. Delete Existing Note
-5. Export Existing Notes
-6. Search 
-7. Settings""")
+(1) Open Notes Library
+(2) Create New Note
+(3) Search 
+(4) Export Notes
+(5) Settings
+""")
 
 
 def load_file_screen():
@@ -267,6 +265,10 @@ Press Enter without typing a filename to start with a new notes file.
 
                 print("\nError: Invalid file name.") 
 
+            except json.JSONDecodeError:
+
+                print("\nError: File contains invalid JSON.")
+
         if file_loaded:
 
             try:
@@ -302,6 +304,12 @@ def settings_save_data():
 }
 
 
+def enter_to_continue():
+    """Used to keep the prompt the same everywhere"""
+
+    input("\nPress Enter to continue.\n")
+
+
 user_notes = []
 
 user_settings = load_file_screen()
@@ -318,10 +326,9 @@ def open_note(note_object):
 
 Created: {note_object.created}
 Last Modified: {note_object.modified}
-
 """)
 
-    open_note_choice = input("[1. Edit] [2. Delete] [3. Close]\n")
+    open_note_choice = input("[1. Edit] [2. Delete] [3. Close]\n\n>>>")
 
     if open_note_choice not in ("1", "2"):
 
@@ -345,6 +352,7 @@ def select_note(notes_list=user_notes):
     if not notes_list:
 
         print("\nNo notes saved.")
+        
         return False, None
 
     else:
@@ -430,19 +438,7 @@ def create_note():
 
 def edit_note(note_object):
 
-    if not note_object:
-
-        valid, selection_choice = select_note()
-
-        if not valid:
-
-            return
-        
-        selected_note = user_notes[selection_choice]    
-
-    else:
-
-        selected_note = note_object
+    selected_note = note_object
 
     header()
 
@@ -452,7 +448,8 @@ What would you like to edit:
 1 | Note Title
 2 | Note Body
 3 | Note Title & Note Body
-""")
+
+>>>""")
 
     try:
 
@@ -466,7 +463,11 @@ What would you like to edit:
 
             while True:
 
-                new_title = input("Enter new note title: ")
+                header()
+
+                print(f"\nOriginal Note Title: '{selected_note.title}'")
+
+                new_title = input("\nEnter new note title: ")
 
                 try:
 
@@ -482,7 +483,9 @@ What would you like to edit:
 
             while True:
 
-                new_body = input("Enter new note body: ")
+                print(f"\nOriginal Note Body: '{selected_note.body}'")
+
+                new_body = input("\nEnter new note body: ")
 
                 try:
 
@@ -496,32 +499,26 @@ What would you like to edit:
 
         autosave_notes()
 
+        enter_to_continue()
+
     except TypeError:
 
         print("Invalid choice")
 
+        enter_to_continue()
+
 
 def delete_note(note_object):
 
-    if not note_object:
+    selection_choice = note_object
 
-        valid, selection_choice = select_note()
-
-        if not valid:
-        
-                return
-
-        user_notes.pop(selection_choice)
-
-    else:
-
-        selection_choice = note_object
-
-        user_notes.remove(selection_choice)
+    user_notes.remove(selection_choice)
 
     print("\nNote successfully removed.")
 
     autosave_notes()
+
+    enter_to_continue()
 
 
 def export_notes():
@@ -530,7 +527,7 @@ def export_notes():
 
     if len(user_notes) >= 1:
 
-        export_notes_filename = input("Input a filename or press Enter to use the default filename: 'notes.json'.\n")
+        export_notes_filename = input("Input a filename or press Enter to use the default filename: 'notes.json'.\n\n>>>")
 
         if export_notes_filename == "":
             filename = "notes" + user_settings.default_file_extension
@@ -740,7 +737,7 @@ def autosave_notes():
             with open(filename, "w") as file:
                 json.dump(export_note_list, file, indent=4)
 
-                print(f"\n(AUTOSAVE) Save exported as: {filename}")
+                print(f"\n\033[1m(AUTOSAVE) Save exported as: {filename}\033[0m")
 
 
     else:
@@ -756,9 +753,11 @@ while True:
 
         main_screen_choice = int(input(">>>"))
 
-        if main_screen_choice not in (1, 2, 3, 4, 5, 6, 7):
+        if main_screen_choice not in (1, 2, 3, 4, 5):
 
             raise ValueError
+
+        
 
         elif main_screen_choice == 1:
 
@@ -771,38 +770,33 @@ while True:
                 open_note(note_object)
 
             if note_index == "":
-            # ^ To avoid pressing enter twice
+
                 continue
 
-            
+            if not valid:
+
+                enter_to_continue()          
 
         elif main_screen_choice == 2:
 
             create_note()
 
+            enter_to_continue()
+
         elif main_screen_choice == 3:
-
-            edit_note(None)
-
-        elif main_screen_choice == 4:
-
-            delete_note(None)
-
-        elif main_screen_choice == 5:
-
-            export_notes()
-
-        elif main_screen_choice == 6:
 
             search_notes()
 
-        elif main_screen_choice == 7:
+        elif main_screen_choice == 4:
+
+            export_notes()
+
+            enter_to_continue()
+
+        elif main_screen_choice == 5:
 
             open_settings()
 
-
     except ValueError:
 
-        print("\nError: Must be an integer between 1-7")
-
-    input("\n=Press any Enter to continue=\n")
+        print("\nError: Must be an integer between 1 and 5.")
